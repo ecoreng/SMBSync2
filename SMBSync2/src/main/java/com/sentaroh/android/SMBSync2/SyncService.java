@@ -115,7 +115,7 @@ public class SyncService extends Service {
         int_filter.addAction(Intent.ACTION_SCREEN_OFF);
         int_filter.addAction(Intent.ACTION_SCREEN_ON);
         int_filter.addAction(Intent.ACTION_USER_PRESENT);
-        registerReceiver(mSleepReceiver, int_filter);
+        androidx.core.content.ContextCompat.registerReceiver(this, mSleepReceiver, int_filter, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED);
 
         IntentFilter media_filter = new IntentFilter();
         media_filter.addAction(Intent.ACTION_MEDIA_MOUNTED);
@@ -123,7 +123,7 @@ public class SyncService extends Service {
         media_filter.addAction(Intent.ACTION_MEDIA_EJECT);
         media_filter.addAction(Intent.ACTION_MEDIA_REMOVED);
         media_filter.addDataScheme("file");
-        registerReceiver(mMediaStatusChangeReceiver, media_filter);
+        androidx.core.content.ContextCompat.registerReceiver(this, mMediaStatusChangeReceiver, media_filter, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED);
 
     }
 
@@ -214,7 +214,8 @@ public class SyncService extends Service {
     private void startForegroundCompat() {
         if (!mStartForegroundActive) {
             mStartForegroundActive =true;
-            startForeground(R.string.app_name, mGp.notification);
+            androidx.core.app.ServiceCompat.startForeground(this, R.string.app_name, mGp.notification,
+                    Build.VERSION.SDK_INT>=29 ? android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC : 0);
             mUtil.addDebugMsg(1, "I", "startForeground(R.string.app_name, mGp.notification) issued.");
         } else {
             mUtil.addDebugMsg(1, "I", "startForeground() already issued.");

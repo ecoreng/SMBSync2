@@ -41,6 +41,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Environment;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
@@ -207,6 +208,7 @@ public class ActivityMain extends AppCompatActivity {
 //        getWindow().setNavigationBarColor(mGp.themeColorList.window_background_color_content);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.main_screen);
+        applyEdgeToEdgeInsets();
 
         mUtil = new CommonUtilities(mContext, "Main", mGp, getSupportFragmentManager());
         mUtil.addDebugMsg(1, "I", CommonUtilities.getExecutedMethodName() + " entered, " + "mStartStatus=" + mStartStatus +", settingScreenThemeLanguage="+mGp.settingScreenThemeLanguage);
@@ -803,6 +805,7 @@ public class ActivityMain extends AppCompatActivity {
         vsa = saveViewContent();
         releaseImageResource();
         setContentView(R.layout.main_screen);
+        applyEdgeToEdgeInsets();
         mActionBar = getSupportActionBar();
 
         mGp.syncHistoryListView.setAdapter(null);
@@ -2385,18 +2388,31 @@ public class ActivityMain extends AppCompatActivity {
     }
 
     private final int REQUEST_PERMISSIONS_WRITE_EXTERNAL_STORAGE = 1;
+    private final int REQUEST_PERMISSIONS_POST_NOTIFICATIONS = 2;
+    private final int ACTIVITY_REQUEST_CODE_ALL_FILES_ACCESS = 7001;
 
     private NotifyEvent mNtfyExternalStoragePermission=null;
     private void checkRequiredPermissions(final NotifyEvent p_ntfy) {
         if (Build.VERSION.SDK_INT >= 23) {
             mUtil.addDebugMsg(1, "I", "Prermission WriteExternalStorage=" + checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) +
                     ", WakeLock=" + checkSelfPermission(Manifest.permission.WAKE_LOCK));
-            if (checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+            boolean storage_ok = Build.VERSION.SDK_INT >= 30 ? Environment.isExternalStorageManager() :
+                    checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
+            if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQUEST_PERMISSIONS_POST_NOTIFICATIONS);
+            }
+            if (!storage_ok) {
                 NotifyEvent ntfy = new NotifyEvent(mContext);
                 ntfy.setListener(new NotifyEventListener() {
                     @Override
                     public void positiveResponse(Context c, Object[] o) {
                         mNtfyExternalStoragePermission=p_ntfy;
+                        if (Build.VERSION.SDK_INT >= 30) {
+                            Intent in = new Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                                    android.net.Uri.parse("package:" + getPackageName()));
+                            startActivityForResult(in, ACTIVITY_REQUEST_CODE_ALL_FILES_ACCESS);
+                            return;
+                        }
                         requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, REQUEST_PERMISSIONS_WRITE_EXTERNAL_STORAGE);
                     }
 
@@ -2515,9 +2531,39 @@ public class ActivityMain extends AppCompatActivity {
 
     private NotifyEvent mSafSelectActivityNotify = null;
 
+    private void applyEdgeToEdgeInsets() {
+        final View content = findViewById(android.R.id.content);
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(content, (v, insets) -> {
+            androidx.core.graphics.Insets bars = insets.getInsets(
+                    androidx.core.view.WindowInsetsCompat.Type.systemBars() | androidx.core.view.WindowInsetsCompat.Type.displayCutout());
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return androidx.core.view.WindowInsetsCompat.CONSUMED;
+        });
+    }
+
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        if (requestCode == 0) {
+        if (requestCode == ACTIVITY_REQUEST_CODE_ALL_FILES_ACCESS) {
+            mUtil.addDebugMsg(1, "I", "Return from All files access settings.");
+            mGp.initStorageStatus(mContext);
+            if (mGp.externalStorageAccessIsPermitted) {
+                if (mNtfyExternalStoragePermission!=null) mNtfyExternalStoragePermission.notifyToListener(true, null);
+            } else {
+                NotifyEvent ntfy_term = new NotifyEvent(mContext);
+                ntfy_term.setListener(new NotifyEventListener() {
+                    @Override
+                    public void positiveResponse(Context c, Object[] o) {
+                        isTaskTermination = true;
+                        finish();
+                    }
+                    @Override
+                    public void negativeResponse(Context c, Object[] o) {}
+                });
+                mUtil.showCommonDialog(false, "W",
+                        mContext.getString(R.string.msgs_main_permission_external_storage_title),
+                        mContext.getString(R.string.msgs_main_permission_external_storage_denied_msg), ntfy_term);
+            }
+        } else if (requestCode == 0) {
             mUtil.addDebugMsg(1, "I", "Return from Settings.");
             reloadSettingParms();
             if (mGp.syncTaskAdapter.isShowCheckBox()) setSyncTaskContextButtonSelectMode();

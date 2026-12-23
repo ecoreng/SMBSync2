@@ -9,7 +9,7 @@ android {
         minSdk 21
 //        targetSdkVersion 21  //Android 5.0
 //        targetSdkVersion 23  //Android 6.0
-        targetSdk 29
+        targetSdk 35
 
 //
         versionCode 287
