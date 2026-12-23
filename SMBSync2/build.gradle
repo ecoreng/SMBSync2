@@ -39,29 +39,19 @@ android {
 }
 
 dependencies {
-    implementation files('libs/jcifs-ng-2.1.0-mod-08.jar')
-    implementation files('libs/jcifs-ng-2.1.1-20190202-03.jar')
-//    implementation files('libs/jcifs-ng-2.1.3-20190427-03.jar')
-    implementation files('libs/jcifs-ng-2.1.3-20190427-05.jar')
-    implementation files('libs/jcifs-ng-2.1.4-20200413-02.jar')
-    implementation files('libs/jcifs-1.3.17_patch.jar')
-//    implementation files('libs/JcifsFile-1.0.6.jar')
-    implementation files('libs/JcifsFile-1.0.9.jar')
-//    implementation files('libs/slf4j-api-1.7.7.jar')
-    implementation files('libs/bcprov-jdk15on-158.jar')
-//    implementation files('libs/WrapperForSlf4j-1.0.2.jar')
+    implementation 'eu.agno3.jcifs:jcifs-ng:2.1.10'
+    implementation 'org.bouncycastle:bcprov-jdk18on:1.78.1'
+    implementation 'org.slf4j:slf4j-api:1.7.36'
+    implementation 'org.slf4j:slf4j-android:1.7.36'
 
-    implementation files('libs/Utilities-1.0.19.aar')
+    implementation project(':Utilities')
 
     implementation 'androidx.legacy:legacy-support-v4:1.0.0'
     implementation 'androidx.appcompat:appcompat:1.7.0'
     implementation 'androidx.preference:preference:1.2.1'
-
     implementation 'com.google.android.material:material:1.12.0'
-
     implementation 'androidx.recyclerview:recyclerview:1.3.2'
 
     implementation files('libs/metadata-extractor-2.11.0.jar')
-//    implementation files('libs/xmpcore-5.1.3.jar')
     implementation files('libs/MarkDownJ_0.4.jar')
 }
