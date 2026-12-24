@@ -578,7 +578,16 @@ public class SyncThreadCopyFile {
         FileInputStream is = new FileInputStream(mf);
         OutputStream os = out_file.getOutputStream();
 
-        int result=copyFile(stwa, sti, from_dir, to_dir, file_name, mf.length(), is, os);
+        int result;
+        try {
+            result=copyFile(stwa, sti, from_dir, to_dir, file_name, mf.length(), is, os);
+        } catch(IOException e) {
+            // Remove only our own partial temp upload; never the existing destination.
+            try {os.close();} catch(Exception ignore) {}
+            try {is.close();} catch(Exception ignore) {}
+            try {out_file.delete();} catch(Exception ignore) {}
+            throw e;
+        }
         if (result==SyncTaskItem.SYNC_STATUS_CANCEL) {
             out_file.delete();
             return SyncTaskItem.SYNC_STATUS_CANCEL;
