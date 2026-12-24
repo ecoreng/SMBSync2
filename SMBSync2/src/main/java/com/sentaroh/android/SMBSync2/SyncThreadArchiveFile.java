@@ -770,9 +770,14 @@ public class SyncThreadArchiveFile {
                         } catch(JcifsException e) {
                             // nop
                         }
-                        mf.delete();
-                        stwa.totalDeleteCount++;
-                        SyncThread.scanMediaFile(stwa, mf.getPath());
+                        if (tf.length() == mf.length()) {
+                            mf.delete();
+                            stwa.totalDeleteCount++;
+                            SyncThread.scanMediaFile(stwa, mf.getPath());
+                        } else {
+                            SyncThread.showMsg(stwa, true, sti.getSyncTaskName(), "W", to_path, mf.getName(),
+                                    "", "Source file kept: archived size does not match the source size.");
+                        }
                     }
                 }
             } else {
@@ -1262,9 +1267,14 @@ public class SyncThreadArchiveFile {
                             // nop
                         }
                         if (!sti.isSyncTestMode()) {
-                            stwa.totalDeleteCount++;
-                            m_df.delete();
-                            SyncThread.scanMediaFile(stwa, from_path);
+                            if (tf.length() == m_df.length()) {
+                                stwa.totalDeleteCount++;
+                                m_df.delete();
+                                SyncThread.scanMediaFile(stwa, from_path);
+                            } else {
+                                SyncThread.showMsg(stwa, true, sti.getSyncTaskName(), "W", to_path, mf.getName(),
+                                        "", "Source file kept: archived size does not match the source size.");
+                            }
                         }
                     }
                 }

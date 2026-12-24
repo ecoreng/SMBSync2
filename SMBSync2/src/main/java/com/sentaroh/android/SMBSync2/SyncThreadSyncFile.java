@@ -1383,7 +1383,12 @@ public class SyncThreadSyncFile {
                                                         parsed_to_path, tf.getLastModified(), mf.lastModified());
 //											SyncThread.scanMediaFile(stwa, parsed_to_path);
                                                 stwa.totalCopyCount++;
-                                                SyncThread.deleteInternalStorageItem(stwa, false, sti, from_path);
+                                                if (new JcifsFile(parsed_to_path, stwa.targetAuth).length() == mf.length()) {
+                                                    SyncThread.deleteInternalStorageItem(stwa, false, sti, from_path);
+                                                } else {
+                                                    SyncThread.showMsg(stwa, true, sti.getSyncTaskName(), "W", parsed_to_path, mf.getName(),
+                                                            "", "Source file kept: uploaded size does not match the source size.");
+                                                }
                                                 SyncThread.showMsg(stwa, false, sti.getSyncTaskName(), "I", parsed_to_path, mf.getName(),
                                                         "", stwa.msgs_mirror_task_file_moved);
                                             }
@@ -2093,7 +2098,12 @@ public class SyncThreadSyncFile {
                                                         parsed_to_path, tf.getLastModified(), mf.lastModified());
 //											SyncThread.scanMediaFile(stwa, parsed_to_path);
                                                 stwa.totalCopyCount++;
-                                                SyncThread.deleteExternalStorageItem(stwa, false, sti, from_path);
+                                                if (new JcifsFile(parsed_to_path, stwa.targetAuth).length() == mf.length()) {
+                                                    SyncThread.deleteExternalStorageItem(stwa, false, sti, from_path);
+                                                } else {
+                                                    SyncThread.showMsg(stwa, true, sti.getSyncTaskName(), "W", parsed_to_path, mf.getName(),
+                                                            "", "Source file kept: uploaded size does not match the source size.");
+                                                }
                                                 SyncThread.showMsg(stwa, false, sti.getSyncTaskName(), "I", parsed_to_path, mf.getName(),
                                                         "", stwa.msgs_mirror_task_file_moved);
                                             }
