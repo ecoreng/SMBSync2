@@ -88,7 +88,8 @@ public class SyncReceiver extends BroadcastReceiver {
                     action.equals(Intent.ACTION_DATE_CHANGED) ||
                     action.equals(Intent.ACTION_TIMEZONE_CHANGED) ||
                     action.equals(Intent.ACTION_TIME_CHANGED) ||
-                    action.equals(Intent.ACTION_PACKAGE_REPLACED)) {
+                    action.equals(Intent.ACTION_PACKAGE_REPLACED) ||
+                    action.equals(Intent.ACTION_MY_PACKAGE_REPLACED)) {
                 mLog.addDebugMsg(1, "I", "Receiver action=" + action);
                 for (ScheduleItem si : mSchedList) si.scheduleLastExecTime = System.currentTimeMillis();
                 ScheduleUtil.saveScheduleData(c, mGp, mSchedList, true);//Use apply by shared preference edit

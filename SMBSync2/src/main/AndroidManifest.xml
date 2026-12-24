@@ -48,6 +48,7 @@
  				<action android:name="android.intent.action.TIMEZONE_CHANGED"/>
  				<action android:name="android.intent.action.TIME_SET"/>
  				<action android:name="android.intent.action.PACKAGE_REPLACED" />
+ 				<action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
 
 				<action android:name="com.sentaroh.android.SMBSync2.ACTION_TIMER_EXPIRED" />
 				<action android:name="com.sentaroh.android.SMBSync2.ACTION_SET_TIMER" />
