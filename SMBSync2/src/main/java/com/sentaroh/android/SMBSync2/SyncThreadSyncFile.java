@@ -843,9 +843,10 @@ public class SyncThreadSyncFile {
                                                             "", stwa.msgs_mirror_task_file_moved);
                                                 }
                                             } else {
-                                                SyncThread.deleteInternalStorageItem(stwa, false, sti, from_path);
-                                                SyncThread.showMsg(stwa, false, sti.getSyncTaskName(), "I", parsed_to_path, mf.getName(),
-                                                        "", stwa.msgs_mirror_task_file_moved);
+                                                // Size/mtime say the target already matches, but content is not verified: keep the source instead of deleting it.
+                                                stwa.totalIgnoreCount++;
+                                                SyncThread.showMsg(stwa, true, sti.getSyncTaskName(), "W", parsed_to_path, mf.getName(),
+                                                        "", "Source file kept: destination looks identical by size/time, but content was not verified, so the source was not deleted.");
                                             }
                                         } else {
                                             stwa.totalIgnoreCount++;
@@ -1129,9 +1130,10 @@ public class SyncThreadSyncFile {
                                                         "", stwa.msgs_mirror_task_file_moved);
                                             }
                                         } else {
-                                            SyncThread.deleteInternalStorageItem(stwa, false, sti, from_path);
-                                            SyncThread.showMsg(stwa, false, sti.getSyncTaskName(), "I", parsed_to_path, mf.getName(),
-                                                    "", stwa.msgs_mirror_task_file_moved);
+                                            // Size/mtime say the target already matches, but content is not verified: keep the source instead of deleting it.
+                                            stwa.totalIgnoreCount++;
+                                            SyncThread.showMsg(stwa, true, sti.getSyncTaskName(), "W", parsed_to_path, mf.getName(),
+                                                    "", "Source file kept: destination looks identical by size/time, but content was not verified, so the source was not deleted.");
                                         }
                                     } else {
                                         stwa.totalIgnoreCount++;
@@ -1386,9 +1388,10 @@ public class SyncThreadSyncFile {
                                                         "", stwa.msgs_mirror_task_file_moved);
                                             }
                                         } else {
-                                            SyncThread.deleteInternalStorageItem(stwa, false, sti, from_path);
-                                            SyncThread.showMsg(stwa, false, sti.getSyncTaskName(), "I", parsed_to_path, mf.getName(),
-                                                    "", stwa.msgs_mirror_task_file_moved);
+                                            // Size/mtime say the target already matches, but content is not verified: keep the source instead of deleting it.
+                                            stwa.totalIgnoreCount++;
+                                            SyncThread.showMsg(stwa, true, sti.getSyncTaskName(), "W", parsed_to_path, mf.getName(),
+                                                    "", "Source file kept: destination looks identical by size/time, but content was not verified, so the source was not deleted.");
                                         }
                                     } else {
                                         stwa.totalIgnoreCount++;
@@ -1605,9 +1608,10 @@ public class SyncThreadSyncFile {
                                                         "", stwa.msgs_mirror_task_file_moved);
                                             }
                                         } else {
-                                            SyncThread.deleteExternalStorageItem(stwa, false, sti, from_path);
-                                            SyncThread.showMsg(stwa, false, sti.getSyncTaskName(), "I", parsed_to_path, mf.getName(),
-                                                    "", stwa.msgs_mirror_task_file_moved);
+                                            // Size/mtime say the target already matches, but content is not verified: keep the source instead of deleting it.
+                                            stwa.totalIgnoreCount++;
+                                            SyncThread.showMsg(stwa, true, sti.getSyncTaskName(), "W", parsed_to_path, mf.getName(),
+                                                    "", "Source file kept: destination looks identical by size/time, but content was not verified, so the source was not deleted.");
                                         }
                                     } else {
                                         stwa.totalIgnoreCount++;
@@ -1844,9 +1848,10 @@ public class SyncThreadSyncFile {
                                                             "", stwa.msgs_mirror_task_file_moved);
                                                 }
                                             } else {
-                                                SyncThread.deleteExternalStorageItem(stwa, false, sti, from_path);
-                                                SyncThread.showMsg(stwa, false, sti.getSyncTaskName(), "I", parsed_to_path, mf.getName(),
-                                                        "", stwa.msgs_mirror_task_file_moved);
+                                                // Size/mtime say the target already matches, but content is not verified: keep the source instead of deleting it.
+                                                stwa.totalIgnoreCount++;
+                                                SyncThread.showMsg(stwa, true, sti.getSyncTaskName(), "W", parsed_to_path, mf.getName(),
+                                                        "", "Source file kept: destination looks identical by size/time, but content was not verified, so the source was not deleted.");
                                             }
                                         } else {
                                             stwa.totalIgnoreCount++;
@@ -2093,9 +2098,10 @@ public class SyncThreadSyncFile {
                                                         "", stwa.msgs_mirror_task_file_moved);
                                             }
                                         } else {
-                                            SyncThread.deleteExternalStorageItem(stwa, false, sti, from_path);
-                                            SyncThread.showMsg(stwa, false, sti.getSyncTaskName(), "I", parsed_to_path, mf.getName(),
-                                                    "", stwa.msgs_mirror_task_file_moved);
+                                            // Size/mtime say the target already matches, but content is not verified: keep the source instead of deleting it.
+                                            stwa.totalIgnoreCount++;
+                                            SyncThread.showMsg(stwa, true, sti.getSyncTaskName(), "W", parsed_to_path, mf.getName(),
+                                                    "", "Source file kept: destination looks identical by size/time, but content was not verified, so the source was not deleted.");
                                         }
                                     } else {
                                         stwa.totalIgnoreCount++;
@@ -2384,9 +2390,10 @@ public class SyncThreadSyncFile {
                                                         "", stwa.msgs_mirror_task_file_moved);
                                             }
                                         } else {
-                                            SyncThread.deleteSmbItem(stwa, false, sti, to_base, from_path, stwa.masterAuth);
-                                            SyncThread.showMsg(stwa, false, sti.getSyncTaskName(), "I", parsed_to_path, mf.getName(),
-                                                    "", stwa.msgs_mirror_task_file_moved);
+                                            // Size/mtime say the target already matches, but content is not verified: keep the source instead of deleting it.
+                                            stwa.totalIgnoreCount++;
+                                            SyncThread.showMsg(stwa, true, sti.getSyncTaskName(), "W", parsed_to_path, mf.getName(),
+                                                    "", "Source file kept: destination looks identical by size/time, but content was not verified, so the source was not deleted.");
                                         }
                                     } else {
                                         stwa.totalIgnoreCount++;
@@ -2730,9 +2737,10 @@ public class SyncThreadSyncFile {
                                                         "", stwa.msgs_mirror_task_file_moved);
                                             }
                                         } else {
-                                            SyncThread.deleteSmbItem(stwa, false, sti, to_base, from_path, stwa.masterAuth);
-                                            SyncThread.showMsg(stwa, false, sti.getSyncTaskName(), "I", parsed_to_path, mf.getName(),
-                                                    "", stwa.msgs_mirror_task_file_moved);
+                                            // Size/mtime say the target already matches, but content is not verified: keep the source instead of deleting it.
+                                            stwa.totalIgnoreCount++;
+                                            SyncThread.showMsg(stwa, true, sti.getSyncTaskName(), "W", parsed_to_path, mf.getName(),
+                                                    "", "Source file kept: destination looks identical by size/time, but content was not verified, so the source was not deleted.");
                                         }
                                     } else {
                                         stwa.totalIgnoreCount++;
@@ -3044,9 +3052,10 @@ public class SyncThreadSyncFile {
                                                             "", stwa.msgs_mirror_task_file_moved);
                                                 }
                                             } else {
-                                                SyncThread.deleteSmbItem(stwa, false, sti, to_base, from_path, stwa.masterAuth);
-                                                SyncThread.showMsg(stwa, false, sti.getSyncTaskName(), "I", parsed_to_path, mf.getName(),
-                                                        "", stwa.msgs_mirror_task_file_moved);
+                                                // Size/mtime say the target already matches, but content is not verified: keep the source instead of deleting it.
+                                                stwa.totalIgnoreCount++;
+                                                SyncThread.showMsg(stwa, true, sti.getSyncTaskName(), "W", parsed_to_path, mf.getName(),
+                                                        "", "Source file kept: destination looks identical by size/time, but content was not verified, so the source was not deleted.");
                                             }
                                         } else {
                                             stwa.totalIgnoreCount++;
