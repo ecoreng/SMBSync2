@@ -53,6 +53,7 @@ import com.google.android.material.tabs.TabLayout;
 import androidx.core.content.FileProvider;
 import androidx.viewpager.widget.ViewPager;
 import androidx.appcompat.app.ActionBar;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import android.text.ClipboardManager;
 import android.text.Editable;
@@ -105,6 +106,8 @@ import com.sentaroh.android.Utilities.Widget.NonWordwrapTextView;
 import com.sentaroh.android.Utilities.ZipUtil;
 
 import java.io.File;
+import java.io.OutputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintWriter;
@@ -212,6 +215,7 @@ public class ActivityMain extends AppCompatActivity {
 
         mUtil = new CommonUtilities(mContext, "Main", mGp, getSupportFragmentManager());
         mUtil.addDebugMsg(1, "I", CommonUtilities.getExecutedMethodName() + " entered, " + "mStartStatus=" + mStartStatus +", settingScreenThemeLanguage="+mGp.settingScreenThemeLanguage);
+        captureSetupIntent(getIntent());
         mActionBar = getSupportActionBar();
         mActionBar.setDisplayShowHomeEnabled(false);
         mActionBar.setHomeButtonEnabled(false);
@@ -277,6 +281,7 @@ public class ActivityMain extends AppCompatActivity {
         if (mStartStatus == START_STATUS_COMPLETED) {
             mGp.safMgr.loadSafFile();
             setActivityForeground(true);
+            processPendingSetupUri();
             ScheduleUtil.setSchedulerInfo(mActivity, mGp, mUtil);
             mGp.progressSpinSyncprof.setText(mGp.progressSpinSyncprofText);
             mGp.progressSpinMsg.setText(mGp.progressSpinMsgText);
@@ -375,6 +380,7 @@ public class ActivityMain extends AppCompatActivity {
                                             @Override
                                             public void positiveResponse(Context c, Object[] o) {
                                                 mGp.syncTaskListView.setVisibility(ListView.VISIBLE);
+                                                mUiHandler.post(new Runnable() { @Override public void run() { processPendingSetupUri(); } });
                                                 if (mGp.syncTaskList.size()==0) mGp.syncTaskEmptyMessage.setVisibility(TextView.VISIBLE);
                                                 else mGp.syncTaskEmptyMessage.setVisibility(TextView.GONE);
                                                 if (mGp.syncThreadActive) {
@@ -481,6 +487,14 @@ public class ActivityMain extends AppCompatActivity {
     public void onLowMemory() {
         super.onLowMemory();
         mUtil.addDebugMsg(1, "I", CommonUtilities.getExecutedMethodName() + " entered");
+    }
+
+    @Override
+    protected void onNewIntent(Intent received_intent) {
+        super.onNewIntent(received_intent);
+        setIntent(received_intent);
+        captureSetupIntent(received_intent);
+        processPendingSetupUri();
     }
 
 //    @Override
@@ -1499,6 +1513,17 @@ public class ActivityMain extends AppCompatActivity {
                 ApplicationPasswordUtil.applicationPasswordAuthentication(mGp, mActivity, getSupportFragmentManager(),
                         mUtil, false, ntfy, ApplicationPasswordUtil.APPLICATION_PASSWORD_RESOURCE_EXPORT_TASK_LIST);
                 return true;
+            case R.id.menu_top_setup_share:
+                shareSetupFile();
+                setContextButtonNormalMode();
+                return true;
+            case R.id.menu_top_setup_open:
+                Intent open_setup = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                open_setup.addCategory(Intent.CATEGORY_OPENABLE);
+                open_setup.setType("*/*");
+                startActivityForResult(open_setup, REQUEST_OPEN_SETUP_FILE);
+                setContextButtonNormalMode();
+                return true;
             case R.id.menu_top_import:
                 importSyncTaskAndParms();
                 setContextButtonNormalMode();
@@ -1949,6 +1974,203 @@ public class ActivityMain extends AppCompatActivity {
                         getString(R.string.msgs_log_management_enable_log_file_warning),
                         "SMBSync2 log file");
         lfm.showDialog(getSupportFragmentManager(), lfm, mGp, ntfy);
+    }
+
+    // ---- Setup file (phone-to-phone provisioning) ----
+    private final static int REQUEST_OPEN_SETUP_FILE = 7002;
+    private final static long SETUP_FILE_MAX_BYTES = 5L * 1024 * 1024;
+    private Uri mPendingSetupUri = null;
+
+    private File getSetupCacheDir() {
+        File d = new File(getCacheDir(), "setup");
+        if (!d.exists()) d.mkdirs();
+        return d;
+    }
+
+    private void captureSetupIntent(Intent in) {
+        if (in != null && Intent.ACTION_VIEW.equals(in.getAction()) && in.getData() != null) {
+            mPendingSetupUri = in.getData();
+            in.setData(null);
+        }
+    }
+
+    private void processPendingSetupUri() {
+        if (mPendingSetupUri == null || mStartStatus != START_STATUS_COMPLETED) return;
+        Uri u = mPendingSetupUri;
+        mPendingSetupUri = null;
+        importSetupFromUri(u);
+    }
+
+    private void showSimpleDialog(String title, String msg) {
+        new AlertDialog.Builder(mActivity).setTitle(title).setMessage(msg).setPositiveButton("OK", null).show();
+    }
+
+    private void promptSetupPassword(String title, String hint, final NotifyEvent ntfy) {
+        final EditText et = new EditText(mActivity);
+        et.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        et.setHint(hint);
+        new AlertDialog.Builder(mActivity).setTitle(title).setView(et)
+                .setPositiveButton("OK", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int w) {
+                        ntfy.notifyToListener(true, new Object[]{et.getText().toString()});
+                    }
+                })
+                .setNegativeButton("Cancel", null).show();
+    }
+
+    private void importSetupFromUri(final Uri uri) {
+        new Thread() {
+            @Override
+            public void run() {
+                final File f = new File(getSetupCacheDir(), "incoming" + SyncTaskUtil.SETUP_FILE_EXTENSION);
+                String err = null;
+                try {
+                    InputStream is = getContentResolver().openInputStream(uri);
+                    OutputStream os = new FileOutputStream(f);
+                    byte[] buf = new byte[8192];
+                    int n;
+                    long total = 0;
+                    while ((n = is.read(buf)) > 0) {
+                        total += n;
+                        if (total > SETUP_FILE_MAX_BYTES) throw new IOException("File is too large to be a setup file");
+                        os.write(buf, 0, n);
+                    }
+                    os.close();
+                    is.close();
+                } catch (Exception e) {
+                    err = String.valueOf(e.getMessage());
+                }
+                final String error = err;
+                mUiHandler.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (error != null) {
+                            f.delete();
+                            showSimpleDialog("Setup file", "Could not read the file: " + error);
+                        } else if (mTaskUtil.isSetupFileEncrypted(f)) {
+                            askSetupPasswordThenImport(f, "");
+                        } else {
+                            parseAndConfirmSetup(f, "");
+                        }
+                    }
+                });
+            }
+        }.start();
+    }
+
+    private void askSetupPasswordThenImport(final File f, String message) {
+        NotifyEvent ntfy = new NotifyEvent(mContext);
+        ntfy.setListener(new NotifyEventListener() {
+            @Override
+            public void positiveResponse(Context c, Object[] o) {
+                String pw = (String) o[0];
+                if (mTaskUtil.isSetupFilePasswordValid(f, pw)) parseAndConfirmSetup(f, pw);
+                else askSetupPasswordThenImport(f, "Wrong password, try again");
+            }
+            @Override
+            public void negativeResponse(Context c, Object[] o) { f.delete(); }
+        });
+        promptSetupPassword("Setup file password", message.equals("") ? "Password" : message, ntfy);
+    }
+
+    private void parseAndConfirmSetup(final File f, final String pw) {
+        new Thread() {
+            @Override
+            public void run() {
+                final ArrayList<SyncTaskItem> tasks = mTaskUtil.parseSetupFile(f, pw);
+                mUiHandler.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (tasks == null || tasks.size() == 0) {
+                            f.delete();
+                            showSimpleDialog("Setup file", "No tasks were found in this file.");
+                            return;
+                        }
+                        StringBuilder sb = new StringBuilder();
+                        int replace = 0;
+                        for (SyncTaskItem t : tasks) {
+                            sb.append(t.getSyncTaskName()).append("\n");
+                            if (SyncTaskUtil.getSyncTaskByName(mGp.syncTaskAdapter, t.getSyncTaskName()) != null) replace++;
+                        }
+                        String msg = "Tasks:\n" + sb + "\nGlobal settings and the schedule will also be applied."
+                                + (replace > 0 ? "\n\n" + replace + " existing task(s) with the same name will be replaced." : "");
+                        new AlertDialog.Builder(mActivity).setTitle("Import setup (" + tasks.size() + " tasks)").setMessage(msg)
+                                .setPositiveButton("Import", new DialogInterface.OnClickListener() {
+                                    @Override
+                                    public void onClick(DialogInterface d, int w) {
+                                        boolean ok = mTaskUtil.applySetupFile(tasks);
+                                        f.delete();
+                                        if (ok) {
+                                            refreshAfterSetupImport();
+                                            showSimpleDialog("Setup imported", "Tasks, settings and schedule were imported.");
+                                        } else {
+                                            showSimpleDialog("Setup file", "Importing failed, see the message log.");
+                                        }
+                                    }
+                                })
+                                .setNegativeButton("Cancel", new DialogInterface.OnClickListener() {
+                                    @Override
+                                    public void onClick(DialogInterface d, int w) { f.delete(); }
+                                }).show();
+                    }
+                });
+            }
+        }.start();
+    }
+
+    private void refreshAfterSetupImport() {
+        if (mGp.syncTaskList.size()==0) mGp.syncTaskEmptyMessage.setVisibility(TextView.VISIBLE);
+        else mGp.syncTaskEmptyMessage.setVisibility(TextView.GONE);
+        reloadSettingParms();
+        ScheduleUtil.sendTimerRequest(mContext, SCHEDULER_INTENT_SET_TIMER);
+        ScheduleUtil.setSchedulerInfo(mActivity, mGp, mUtil);
+        setSyncTaskContextButtonNormalMode();
+        mGp.syncTaskAdapter.setShowCheckBox(false);
+        ArrayList<ScheduleItem> sl = ScheduleUtil.loadScheduleData(mActivity, mGp);
+        mGp.syncScheduleList.clear();
+        mGp.syncScheduleList.addAll(sl);
+        mGp.syncScheduleAdapter.notifyDataSetChanged();
+        setScheduleTabMessage();
+    }
+
+    private void shareSetupFile() {
+        NotifyEvent ntfy = new NotifyEvent(mContext);
+        ntfy.setListener(new NotifyEventListener() {
+            @Override
+            public void positiveResponse(Context c, Object[] o) {
+                final String pw = (String) o[0];
+                if (pw.length() < 4) {
+                    showSimpleDialog("Share setup file", "Please use a password of at least 4 characters. The file contains the NAS login.");
+                    return;
+                }
+                new Thread() {
+                    @Override
+                    public void run() {
+                        final File out = new File(getSetupCacheDir(), "SMBSync2-setup" + SyncTaskUtil.SETUP_FILE_EXTENSION);
+                        final boolean ok = mTaskUtil.exportSetupFile(out, pw);
+                        mUiHandler.post(new Runnable() {
+                            @Override
+                            public void run() {
+                                if (!ok) {
+                                    showSimpleDialog("Share setup file", "Export failed, see the message log.");
+                                    return;
+                                }
+                                Uri uri = FileProvider.getUriForFile(mContext, BuildConfig.APPLICATION_ID + ".provider", out);
+                                Intent send = new Intent(Intent.ACTION_SEND);
+                                send.setType("application/octet-stream");
+                                send.putExtra(Intent.EXTRA_STREAM, uri);
+                                send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                                startActivity(Intent.createChooser(send, "Share setup file"));
+                            }
+                        });
+                    }
+                }.start();
+            }
+            @Override
+            public void negativeResponse(Context c, Object[] o) {}
+        });
+        promptSetupPassword("Choose a password for the setup file", "Password (4+ characters)", ntfy);
     }
 
     private void importSyncTaskAndParms() {
@@ -2543,6 +2765,10 @@ public class ActivityMain extends AppCompatActivity {
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == REQUEST_OPEN_SETUP_FILE) {
+            if (resultCode == Activity.RESULT_OK && data != null && data.getData() != null) importSetupFromUri(data.getData());
+            return;
+        }
         if (requestCode == ACTIVITY_REQUEST_CODE_ALL_FILES_ACCESS) {
             mUtil.addDebugMsg(1, "I", "Return from All files access settings.");
             mGp.initStorageStatus(mContext);

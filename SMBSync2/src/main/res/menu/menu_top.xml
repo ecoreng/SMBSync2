@@ -28,6 +28,12 @@
           android:title="@string/msgs_menu_import"
           android:icon="@android:drawable/ic_menu_set_as"
           />
+    <item android:id="@+id/menu_top_setup_share"
+          android:title="@string/msgs_menu_setup_share"
+          />
+    <item android:id="@+id/menu_top_setup_open"
+          android:title="@string/msgs_menu_setup_open"
+          />
     <item android:id="@+id/menu_top_add_shortcut"
           android:title="@string/msgs_menu_add_shortcut"
           />

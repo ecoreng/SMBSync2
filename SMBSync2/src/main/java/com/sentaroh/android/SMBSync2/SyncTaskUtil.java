@@ -1280,6 +1280,72 @@ public class SyncTaskUtil {
         }
     }
 
+    // ---- Headless setup-file export/import (no file-picker or selector dialogs) ----
+    // Uses the same file format and encryption as the regular Export/Import settings.
+
+    public static final String SETUP_FILE_EXTENSION = ".smbsync";
+
+    /** Writes all tasks, global settings and schedule to a password-protected file. */
+    public boolean exportSetupFile(File out, String password) {
+        File dir = out.getParentFile();
+        if (dir != null && !dir.exists()) dir.mkdirs();
+        mGp.profilePassword = password;
+        return saveSyncTaskListToFile(mGp, mContext, mUtil, true, dir.getPath(), out.getPath(),
+                mGp.syncTaskAdapter.getArrayList(), password != null && !password.equals(""));
+    }
+
+    public boolean isSetupFileEncrypted(File f) {
+        return isSyncTaskListFileEncrypted(f.getPath());
+    }
+
+    /** true when the file is not encrypted, or the password decrypts it. */
+    public boolean isSetupFilePasswordValid(File f, String password) {
+        if (!isSyncTaskListFileEncrypted(f.getPath())) return true;
+        try {
+            BufferedReader br = new BufferedReader(new FileReader(f), 8192);
+            String pl = br.readLine();
+            br.close();
+            if (pl == null || pl.length() < 9) return false;
+            String enc_str = pl.substring(6).replace(SMBSYNC2_PROF_ENC, "");
+            byte[] enc_array = Base64Compat.decode(enc_str, Base64Compat.NO_WRAP);
+            CipherParms cp = EncryptUtil.initDecryptEnv(mGp.profileKeyPrefix + password);
+            String dec_str = EncryptUtil.decrypt(enc_array, cp);
+            if (!SMBSYNC2_PROF_ENC.equals(dec_str)) {
+                CipherParms cp_old = EncryptUtil.initDecryptEnv(mGp.profileKeyPrefixOld + password);
+                dec_str = EncryptUtil.decrypt(enc_array, cp_old);
+            }
+            return SMBSYNC2_PROF_ENC.equals(dec_str);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** Parses a setup file (safe off the UI thread). Global settings and schedule are kept for applySetupFile(). */
+    public ArrayList<SyncTaskItem> parseSetupFile(File f, String password) {
+        mGp.profilePassword = password == null ? "" : password;
+        importedSettingParmList.clear();
+        return createSyncTaskListFromFile(mContext, mGp, mUtil, true, f.getPath(), importedSettingParmList, false);
+    }
+
+    /** Applies the last parsed setup file. Same-named tasks are replaced. Call on the UI thread. */
+    public boolean applySetupFile(ArrayList<SyncTaskItem> tasks) {
+        for (SyncTaskItem ipfli : tasks) {
+            SyncTaskItem mpfli = getSyncTaskByName(mGp.syncTaskAdapter, ipfli.getSyncTaskName());
+            if (mpfli != null) {
+                mGp.syncTaskAdapter.remove(mpfli);
+                ipfli.setSyncTaskPosition(mpfli.getSyncTaskPosition());
+            } else {
+                ipfli.setSyncTaskPosition(mGp.syncTaskAdapter.getCount());
+            }
+            mGp.syncTaskAdapter.add(ipfli);
+        }
+        restoreImportedSystemOption();
+        restoreImportedSettingParms();
+        restoreImportedScheduleParms();
+        mGp.syncTaskAdapter.sort();
+        return saveSyncTaskList(mGp, mContext, mUtil, mGp.syncTaskAdapter.getArrayList());
+    }
+
     final static String EXPORTED_FILE_LIST_KEY="exported_file_list_key";
     private void putExportedFileList(String fp) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(mContext);
