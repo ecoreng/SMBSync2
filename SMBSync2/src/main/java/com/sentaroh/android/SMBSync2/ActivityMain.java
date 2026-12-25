@@ -1987,7 +1987,15 @@ public class ActivityMain extends AppCompatActivity {
         return d;
     }
 
+    private void cleanOldSetupFiles() {
+        File[] fl = getSetupCacheDir().listFiles();
+        if (fl == null) return;
+        long limit = System.currentTimeMillis() - 60L * 60 * 1000;
+        for (File f : fl) if (f.lastModified() < limit) f.delete();
+    }
+
     private void captureSetupIntent(Intent in) {
+        cleanOldSetupFiles();
         if (in != null && Intent.ACTION_VIEW.equals(in.getAction()) && in.getData() != null) {
             mPendingSetupUri = in.getData();
             in.setData(null);
