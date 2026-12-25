@@ -583,7 +583,8 @@
         <string name="msgs_menu_exec_schedule">Execute schedule</string>
         <string name="msgs_menu_browse_logfile">Show log</string>
         <string name="msgs_menu_export">Export settings</string>
-        <string name="msgs_menu_setup_share">Share setup file</string>
+        <string name="msgs_menu_perm_check">Permission checklist</string>
+    <string name="msgs_menu_setup_share">Share setup file</string>
     <string name="msgs_menu_setup_open">Open setup file</string>
     <string name="msgs_menu_import">Import settings</string>
         <string name="msgs_menu_log_management">Manage log files</string>

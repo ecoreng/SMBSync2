@@ -28,6 +28,9 @@
           android:title="@string/msgs_menu_import"
           android:icon="@android:drawable/ic_menu_set_as"
           />
+    <item android:id="@+id/menu_top_perm_check"
+          android:title="@string/msgs_menu_perm_check"
+          />
     <item android:id="@+id/menu_top_setup_share"
           android:title="@string/msgs_menu_setup_share"
           />

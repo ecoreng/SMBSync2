@@ -282,6 +282,7 @@ public class ActivityMain extends AppCompatActivity {
             mGp.safMgr.loadSafFile();
             setActivityForeground(true);
             processPendingSetupUri();
+            PermissionChecklist.refreshIfShowing();
             ScheduleUtil.setSchedulerInfo(mActivity, mGp, mUtil);
             mGp.progressSpinSyncprof.setText(mGp.progressSpinSyncprofText);
             mGp.progressSpinMsg.setText(mGp.progressSpinMsgText);
@@ -380,7 +381,7 @@ public class ActivityMain extends AppCompatActivity {
                                             @Override
                                             public void positiveResponse(Context c, Object[] o) {
                                                 mGp.syncTaskListView.setVisibility(ListView.VISIBLE);
-                                                mUiHandler.post(new Runnable() { @Override public void run() { processPendingSetupUri(); } });
+                                                mUiHandler.post(new Runnable() { @Override public void run() { processPendingSetupUri(); PermissionChecklist.showIfNeeded(mActivity); } });
                                                 if (mGp.syncTaskList.size()==0) mGp.syncTaskEmptyMessage.setVisibility(TextView.VISIBLE);
                                                 else mGp.syncTaskEmptyMessage.setVisibility(TextView.GONE);
                                                 if (mGp.syncThreadActive) {
@@ -1513,6 +1514,10 @@ public class ActivityMain extends AppCompatActivity {
                 ApplicationPasswordUtil.applicationPasswordAuthentication(mGp, mActivity, getSupportFragmentManager(),
                         mUtil, false, ntfy, ApplicationPasswordUtil.APPLICATION_PASSWORD_RESOURCE_EXPORT_TASK_LIST);
                 return true;
+            case R.id.menu_top_perm_check:
+                PermissionChecklist.show(mActivity);
+                setContextButtonNormalMode();
+                return true;
             case R.id.menu_top_setup_share:
                 shareSetupFile();
                 setContextButtonNormalMode();
@@ -2111,7 +2116,8 @@ public class ActivityMain extends AppCompatActivity {
                                         f.delete();
                                         if (ok) {
                                             refreshAfterSetupImport();
-                                            showSimpleDialog("Setup imported", "Tasks, settings and schedule were imported.");
+                                            if (PermissionChecklist.allGranted(mActivity)) showSimpleDialog("Setup imported", "Tasks, settings and schedule were imported.");
+                                            else PermissionChecklist.show(mActivity);
                                         } else {
                                             showSimpleDialog("Setup file", "Importing failed, see the message log.");
                                         }
