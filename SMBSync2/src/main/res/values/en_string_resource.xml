@@ -586,6 +586,8 @@
         <string name="msgs_menu_perm_check">Permission checklist</string>
     <string name="msgs_menu_setup_share">Share setup file</string>
     <string name="msgs_menu_setup_open">Open setup file</string>
+    <string name="msgs_menu_setup_send_qr">Send setup to another phone (QR)</string>
+    <string name="msgs_menu_setup_receive_qr">Receive setup from another phone (scan QR)</string>
     <string name="msgs_menu_import">Import settings</string>
         <string name="msgs_menu_log_management">Manage log files</string>
         <string name="msgs_menu_about">About SMBSync2</string>

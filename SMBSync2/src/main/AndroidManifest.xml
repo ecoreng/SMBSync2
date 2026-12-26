@@ -105,6 +105,14 @@
                 <data android:host="*" />
                 <data android:pathPattern=".*\\.smbsync" />
             </intent-filter>
+
+            <!-- QR setup link (smbsync://s?...) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="smbsync" />
+            </intent-filter>
         </activity>
 
         <activity android:exported="false"

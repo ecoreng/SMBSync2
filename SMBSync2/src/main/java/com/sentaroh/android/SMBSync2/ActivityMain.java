@@ -1522,6 +1522,17 @@ public class ActivityMain extends AppCompatActivity {
                 shareSetupFile();
                 setContextButtonNormalMode();
                 return true;
+            case R.id.menu_top_setup_send_qr:
+                sendSetupByQr();
+                setContextButtonNormalMode();
+                return true;
+            case R.id.menu_top_setup_receive_qr:
+                new com.google.zxing.integration.android.IntentIntegrator(mActivity)
+                        .setDesiredBarcodeFormats(com.google.zxing.integration.android.IntentIntegrator.QR_CODE)
+                        .setPrompt("Scan the QR code shown on the other phone")
+                        .setBeepEnabled(false).setOrientationLocked(false).initiateScan();
+                setContextButtonNormalMode();
+                return true;
             case R.id.menu_top_setup_open:
                 Intent open_setup = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 open_setup.addCategory(Intent.CATEGORY_OPENABLE);
@@ -2011,7 +2022,8 @@ public class ActivityMain extends AppCompatActivity {
         if (mPendingSetupUri == null || mStartStatus != START_STATUS_COMPLETED) return;
         Uri u = mPendingSetupUri;
         mPendingSetupUri = null;
-        importSetupFromUri(u);
+        if (SetupTransfer.SCHEME.equals(u.getScheme())) receiveSetupFromLink(u.toString());
+        else importSetupFromUri(u);
     }
 
     private void showSimpleDialog(String title, String msg) {
@@ -2131,6 +2143,142 @@ public class ActivityMain extends AppCompatActivity {
                 });
             }
         }.start();
+    }
+
+    private void receiveSetupFromLink(final String link) {
+        final SetupTransfer.Payload p = SetupTransfer.Payload.parse(link);
+        if (p == null) {
+            showSimpleDialog("Receive setup", "This QR code is not an SMBSync2 setup code.");
+            return;
+        }
+        java.util.List<SetupTransfer.Endpoint> mine = SetupTransfer.localEndpoints();
+        boolean same = false;
+        StringBuilder have = new StringBuilder();
+        for (SetupTransfer.Endpoint e : mine) {
+            have.append(e.ip).append(" ");
+            if (SetupTransfer.sameSubnet(e.ip, p.host, p.prefix)) same = true;
+        }
+        if (!same) {
+            showSimpleDialog("Different network", mine.size() == 0
+                    ? "This phone is not connected to Wi-Fi. Connect to the same Wi-Fi as the other phone (" + p.host + "), then scan again."
+                    : "This phone (" + have.toString().trim() + ") is not on the same network as the other phone (" + p.host + "). Connect both phones to the same Wi-Fi, then scan again.");
+            return;
+        }
+        final AlertDialog wait = new AlertDialog.Builder(mActivity).setTitle("Receive setup").setMessage("Downloading from " + p.host + " ...").setCancelable(false).show();
+        new Thread() {
+            @Override
+            public void run() {
+                final File f = new File(getSetupCacheDir(), "incoming" + SyncTaskUtil.SETUP_FILE_EXTENSION);
+                String err = null;
+                try {
+                    SetupTransfer.fetch(p, f);
+                    if (!mTaskUtil.isSetupFilePasswordValid(f, p.key)) { f.delete(); err = "The setup file could not be decrypted (wrong code)."; }
+                } catch (SetupTransfer.TransferException e) {
+                    err = e.getMessage();
+                }
+                final String error = err;
+                mUiHandler.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        wait.dismiss();
+                        if (error != null) showSimpleDialog("Receive setup", error);
+                        else parseAndConfirmSetup(f, p.key);
+                    }
+                });
+            }
+        }.start();
+    }
+
+    private void sendSetupByQr() {
+        final SetupTransfer.Endpoint ep = SetupTransfer.wifiEndpoint();
+        if (ep == null) {
+            showSimpleDialog("Send setup", "Connect this phone to Wi-Fi first. The other phone must be on the same Wi-Fi.");
+            return;
+        }
+        final String key = SetupTransfer.randomKey(12);
+        final File out = new File(getSetupCacheDir(), "transfer" + SyncTaskUtil.SETUP_FILE_EXTENSION);
+        new Thread() {
+            @Override
+            public void run() {
+                final boolean ok = mTaskUtil.exportSetupFile(out, key);
+                mUiHandler.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (!ok) showSimpleDialog("Send setup", "Export failed, see the message log.");
+                        else showSendQrDialog(ep, key, out);
+                    }
+                });
+            }
+        }.start();
+    }
+
+    private void showSendQrDialog(final SetupTransfer.Endpoint ep, String key, final File file) {
+        final android.widget.LinearLayout box = new android.widget.LinearLayout(mActivity);
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        box.setPadding(32, 24, 32, 8);
+        final android.widget.ImageView iv = new android.widget.ImageView(mActivity);
+        final TextView tv = new TextView(mActivity);
+        tv.setPadding(0, 16, 0, 0);
+        box.addView(iv, new android.widget.LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, 900));
+        box.addView(tv);
+        final boolean[] over = {false};
+        final SetupTransfer.Sender[] sender = new SetupTransfer.Sender[1];
+        final AlertDialog dlg = new AlertDialog.Builder(mActivity).setTitle("Send setup to another phone").setView(box)
+                .setNegativeButton("Close", null).create();
+        final Runnable[] tick = new Runnable[1];
+        final long started = System.currentTimeMillis();
+        SetupTransfer.SenderListener l = new SetupTransfer.SenderListener() {
+            @Override
+            public void onSent() {
+                mUiHandler.post(new Runnable() { public void run() {
+                    over[0] = true;
+                    iv.setVisibility(android.view.View.GONE);
+                    tv.setText("Sent. The other phone now has your tasks, settings and schedule. You can close this.");
+                } });
+            }
+            @Override
+            public void onStopped(final String reason) {
+                mUiHandler.post(new Runnable() { public void run() {
+                    over[0] = true;
+                    iv.setVisibility(android.view.View.GONE);
+                    tv.setText(reason);
+                } });
+            }
+        };
+        try {
+            sender[0] = new SetupTransfer.Sender(file, ep, key, l);
+            sender[0].start();
+        } catch (Exception e) {
+            file.delete();
+            showSimpleDialog("Send setup", "Could not start sharing: " + e.getMessage());
+            return;
+        }
+        tick[0] = new Runnable() {
+            @Override
+            public void run() {
+                if (over[0]) return;
+                long age = System.currentTimeMillis() - started;
+                if (age > 5 * 60 * 1000L) { sender[0].stop("The QR code expired. Close this and start again."); return; }
+                try {
+                    if (age > 1000) sender[0].rotate();
+                    iv.setImageBitmap(SetupTransfer.qr(sender[0].payload(), 900));
+                } catch (Exception e) { tv.setText("Could not draw the QR code: " + e.getMessage()); }
+                int left = (int) ((5 * 60 * 1000L - age) / 60000L) + 1;
+                tv.setText("On the new phone: open SMBSync2, menu, \"Receive setup from another phone\", and scan this code.\n\nBoth phones must be on the same Wi-Fi (this phone: " + ep.ip + "). The code changes every 30 seconds and stops working after " + left + " min or once used.");
+                mUiHandler.postDelayed(this, 30000);
+            }
+        };
+        dlg.setOnDismissListener(new DialogInterface.OnDismissListener() {
+            @Override
+            public void onDismiss(DialogInterface d) {
+                over[0] = true;
+                mUiHandler.removeCallbacks(tick[0]);
+                sender[0].stop(null);
+                file.delete();
+            }
+        });
+        dlg.show();
+        tick[0].run();
     }
 
     private void refreshAfterSetupImport() {
@@ -2779,6 +2927,11 @@ public class ActivityMain extends AppCompatActivity {
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == com.google.zxing.integration.android.IntentIntegrator.REQUEST_CODE) {
+            com.google.zxing.integration.android.IntentResult r = com.google.zxing.integration.android.IntentIntegrator.parseActivityResult(requestCode, resultCode, data);
+            if (r != null && r.getContents() != null) receiveSetupFromLink(r.getContents());
+            return;
+        }
         if (requestCode == REQUEST_OPEN_SETUP_FILE) {
             if (resultCode == Activity.RESULT_OK && data != null && data.getData() != null) importSetupFromUri(data.getData());
             return;
