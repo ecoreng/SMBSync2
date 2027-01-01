@@ -269,7 +269,7 @@ public class CommonFileSelector extends DialogFragment {
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         log.info("onCreateDialog");
 
-        mDialog=new Dialog(getActivity(), ThemeUtil.getAppTheme(getActivity()));
+        mDialog=new InsetDialog(getActivity(), ThemeUtil.getAppTheme(getActivity()));
 
         mDialog.setCanceledOnTouchOutside(false);
         mDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -1110,7 +1110,7 @@ public class CommonFileSelector extends DialogFragment {
                                                final TreeFilelistAdapter tfa,
                                                final NotifyEvent p_ntfy, final ListView lv) {
         // カスタムダイアログの生成
-        mCreateDirDialog = new Dialog(activity);
+        mCreateDirDialog = new InsetDialog(activity);
         mCreateDirDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         mCreateDirDialog.setContentView(R.layout.single_item_input_dlg);
         final TextView dlg_title = (TextView) mCreateDirDialog.findViewById(R.id.single_item_input_title);

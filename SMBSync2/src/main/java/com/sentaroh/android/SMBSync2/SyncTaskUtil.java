@@ -23,6 +23,7 @@ OTHER DEALINGS IN THE SOFTWARE.
 
 */
 
+import com.sentaroh.android.Utilities.Dialog.InsetDialog;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
@@ -270,7 +271,7 @@ public class SyncTaskUtil {
             return;
         }
 
-        final Dialog dialog = new Dialog(mActivity, mGp.applicationTheme);
+        final Dialog dialog = new InsetDialog(mActivity, mGp.applicationTheme);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setContentView(R.layout.import_autosave_dlg);
 
@@ -555,7 +556,7 @@ public class SyncTaskUtil {
         return result;
     }
     public void promptPasswordForImport(final String fpath, final NotifyEvent ntfy_pswd) {
-        final Dialog dialog = new Dialog(mActivity, mGp.applicationTheme);
+        final Dialog dialog = new InsetDialog(mActivity, mGp.applicationTheme);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setCanceledOnTouchOutside(false);
         dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
@@ -669,7 +670,7 @@ public class SyncTaskUtil {
     public void promptPasswordForExport(final String fpath, final NotifyEvent ntfy_pswd) {
 
         // カスタムダイアログの生成
-        final Dialog dialog = new Dialog(mActivity, mGp.applicationTheme);
+        final Dialog dialog = new InsetDialog(mActivity, mGp.applicationTheme);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setCanceledOnTouchOutside(false);
         dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
@@ -826,7 +827,7 @@ public class SyncTaskUtil {
     }
 
     private void importSyncTaskItemSelector(final AdapterSyncTask tfl, final String fp, final NotifyEvent p_ntfy, final boolean from_auto_save) {
-        final Dialog dialog = new Dialog(mActivity, mGp.applicationTheme);
+        final Dialog dialog = new InsetDialog(mActivity, mGp.applicationTheme);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setContentView(R.layout.export_import_profile_dlg);
         dialog.setCanceledOnTouchOutside(false);
@@ -1529,7 +1530,7 @@ public class SyncTaskUtil {
     }
 
     public void showSelectSdcardMsg(final NotifyEvent ntfy) {
-        final Dialog dialog = new Dialog(mActivity, mGp.applicationTheme);
+        final Dialog dialog = new InsetDialog(mActivity, mGp.applicationTheme);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setContentView(R.layout.show_select_sdcard_dlg);
 
@@ -1596,7 +1597,7 @@ public class SyncTaskUtil {
     }
 
     public void showSelectUsbMsg(final NotifyEvent ntfy) {
-        final Dialog dialog = new Dialog(mActivity, mGp.applicationTheme);
+        final Dialog dialog = new InsetDialog(mActivity, mGp.applicationTheme);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setContentView(R.layout.show_select_sdcard_dlg);
 
@@ -1862,7 +1863,7 @@ public class SyncTaskUtil {
         }
 
         //Generate custom dialog
-        final Dialog dialog = new Dialog(mActivity, mGp.applicationTheme);
+        final Dialog dialog = new InsetDialog(mActivity, mGp.applicationTheme);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setCanceledOnTouchOutside(false);
         dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
@@ -2130,7 +2131,7 @@ public class SyncTaskUtil {
     private void remoteDirectorySelector(ArrayList<TreeFilelistItem> rows, String host_name, String host_addr, String host_share, String host_port, String p_dir,
                                          boolean ipc_enforced, boolean smb2_negotiation, String smb_proto, final boolean show_create, final NotifyEvent p_ntfy) {
         //カスタムダイアログの生成
-        final Dialog dialog = new Dialog(mActivity, mGp.applicationTheme);
+        final Dialog dialog = new InsetDialog(mActivity, mGp.applicationTheme);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setCanceledOnTouchOutside(false);
         dialog.setContentView(R.layout.common_file_selector_dlg);
@@ -2443,7 +2444,7 @@ public class SyncTaskUtil {
 
     private void createRemoteDirectoryDlg(final String c_dir, final RemoteAuthInfo ra, final NotifyEvent p_ntfy) {
         // カスタムダイアログの生成
-        final Dialog dialog = new Dialog(mActivity, mGp.applicationTheme);
+        final Dialog dialog = new InsetDialog(mActivity, mGp.applicationTheme);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setContentView(R.layout.single_item_input_dlg);
 
@@ -2663,7 +2664,7 @@ public class SyncTaskUtil {
         final AdapterFilterList filterAdapter;
 
         // カスタムダイアログの生成
-        final Dialog dialog = new Dialog(mActivity, mGp.applicationTheme);
+        final Dialog dialog = new InsetDialog(mActivity, mGp.applicationTheme);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setCanceledOnTouchOutside(false);
         dialog.setContentView(R.layout.filter_list_dlg);
@@ -2865,7 +2866,7 @@ public class SyncTaskUtil {
         final AdapterFilterList filterAdapter;
 
         // カスタムダイアログの生成
-        final Dialog dialog = new Dialog(mActivity, mGp.applicationTheme);
+        final Dialog dialog = new InsetDialog(mActivity, mGp.applicationTheme);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setCanceledOnTouchOutside(false);
         dialog.setContentView(R.layout.filter_list_dlg);
@@ -3105,7 +3106,7 @@ public class SyncTaskUtil {
         final AdapterFilterList filterAdapter;
 
         // カスタムダイアログの生成
-        final Dialog dialog = new Dialog(mActivity, mGp.applicationTheme);
+        final Dialog dialog = new InsetDialog(mActivity, mGp.applicationTheme);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setCanceledOnTouchOutside(false);
         dialog.setContentView(R.layout.filter_list_dlg);
@@ -3387,7 +3388,7 @@ public class SyncTaskUtil {
         final AdapterFilterList filterAdapter;
 
         // カスタムダイアログの生成
-        final Dialog dialog = new Dialog(mActivity, mGp.applicationTheme);
+        final Dialog dialog = new InsetDialog(mActivity, mGp.applicationTheme);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setCanceledOnTouchOutside(false);
         dialog.setContentView(R.layout.filter_list_dlg);
@@ -3735,7 +3736,7 @@ public class SyncTaskUtil {
                             final SyncTaskItem sti, final String filter_type) {
 
         // カスタムダイアログの生成
-        final Dialog dialog = new Dialog(mActivity, mGp.applicationTheme);
+        final Dialog dialog = new InsetDialog(mActivity, mGp.applicationTheme);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setCanceledOnTouchOutside(false);
         dialog.setContentView(R.layout.filter_edit_dlg);
@@ -4422,7 +4423,7 @@ public class SyncTaskUtil {
                 }
 
                 //カスタムダイアログの生成
-                final Dialog dialog = new Dialog(mActivity, mGp.applicationTheme);
+                final Dialog dialog = new InsetDialog(mActivity, mGp.applicationTheme);
                 dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
                 dialog.setCanceledOnTouchOutside(false);
                 dialog.setContentView(R.layout.item_select_list_dlg);
@@ -4620,7 +4621,7 @@ public class SyncTaskUtil {
                 }
 
                 //カスタムダイアログの生成
-                final Dialog dialog = new Dialog(mActivity, mGp.applicationTheme);
+                final Dialog dialog = new InsetDialog(mActivity, mGp.applicationTheme);
                 dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
                 dialog.setCanceledOnTouchOutside(false);
                 dialog.setContentView(R.layout.item_select_list_dlg);
@@ -4922,7 +4923,7 @@ public class SyncTaskUtil {
     public void scanSmbServerDlg(final NotifyEvent p_ntfy,
                                  String port_number, boolean scan_start, final int smb_protocol) {
         //カスタムダイアログの生成
-        final Dialog dialog = new Dialog(mActivity, mGp.applicationTheme);
+        final Dialog dialog = new InsetDialog(mActivity, mGp.applicationTheme);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setCanceledOnTouchOutside(false);
         dialog.setContentView(R.layout.scan_remote_ntwk_dlg);
@@ -5622,7 +5623,7 @@ public class SyncTaskUtil {
     }
 
     public Dialog showProgressSpinIndicator(Activity a) {
-        final Dialog dialog=new Dialog(a, android.R.style.Theme_Translucent);
+        final Dialog dialog=new InsetDialog(a, android.R.style.Theme_Translucent);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setContentView(R.layout.progress_spin_indicator_dlg);
         dialog.setCancelable(true);
@@ -5649,7 +5650,7 @@ public class SyncTaskUtil {
                 }
                 Collections.sort(rows, String.CASE_INSENSITIVE_ORDER);
                 //カスタムダイアログの生成
-                final Dialog dialog = new Dialog(mActivity, mGp.applicationTheme);
+                final Dialog dialog = new InsetDialog(mActivity, mGp.applicationTheme);
                 dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
                 dialog.setCanceledOnTouchOutside(false);
                 dialog.setContentView(R.layout.item_select_list_dlg);

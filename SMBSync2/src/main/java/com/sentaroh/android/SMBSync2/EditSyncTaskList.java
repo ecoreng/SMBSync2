@@ -1,5 +1,6 @@
 package com.sentaroh.android.SMBSync2;
 
+import com.sentaroh.android.Utilities.Dialog.InsetDialog;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
@@ -51,7 +52,7 @@ public class EditSyncTaskList {
     
     public void editSyncTaskList(final String prof_list, final NotifyEvent p_ntfy) {
         // カスタムダイアログの生成
-        final Dialog dialog = new Dialog(mActivity, mGp.applicationTheme);
+        final Dialog dialog = new InsetDialog(mActivity, mGp.applicationTheme);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setCanceledOnTouchOutside(false);
         dialog.setContentView(R.layout.edit_data_list_dlg);
@@ -589,7 +590,7 @@ public class EditSyncTaskList {
             }
         });
 
-        final Dialog dialog = new Dialog(mActivity, mGp.applicationTheme);
+        final Dialog dialog = new InsetDialog(mActivity, mGp.applicationTheme);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setCanceledOnTouchOutside(false);
         dialog.setContentView(R.layout.data_list_add_data_item_dlg);

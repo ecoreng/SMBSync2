@@ -180,7 +180,7 @@ public class ProgressBarDialogFragment extends DialogFragment {
 	@Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
     	if (DEBUG_ENABLE) Log.v(APPLICATION_TAG,"onCreateDialog");
-    	mDialog=new Dialog(getActivity(), ThemeUtil.getAppTheme(getActivity()));//, MiscUtil.getAppTheme(getActivity()));
+    	mDialog=new InsetDialog(getActivity(), ThemeUtil.getAppTheme(getActivity()));//, MiscUtil.getAppTheme(getActivity()));
 		mDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
 		mDialog.setCancelable(mDialogCancellable);
 		mDialog.setCanceledOnTouchOutside(false);

@@ -23,6 +23,7 @@ OTHER DEALINGS IN THE SOFTWARE.
 
 */
 
+import com.sentaroh.android.Utilities.Dialog.InsetDialog;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.ActivityNotFoundException;
@@ -215,7 +216,7 @@ public class CommonLogFileListDialogFragment extends DialogFragment{
     public Dialog onCreateDialog(Bundle savedInstanceState) {
     	if (log.isInfoEnabled()) log.info("onCreateDialog");
 
-        mDialog=new Dialog(getActivity(), ThemeUtil.getAppTheme(getActivity()));
+        mDialog=new InsetDialog(getActivity(), ThemeUtil.getAppTheme(getActivity()));
 
         mDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
 		mDialog.setCanceledOnTouchOutside(false);
@@ -494,7 +495,7 @@ public class CommonLogFileListDialogFragment extends DialogFragment{
 		createTempLogFile();
 
 
-        final Dialog dialog=new Dialog(getActivity(), ThemeUtil.getAppTheme(getActivity()));
+        final Dialog dialog=new InsetDialog(getActivity(), ThemeUtil.getAppTheme(getActivity()));
 		dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
 		dialog.setContentView(R.layout.confirm_send_log_dlg);
 		dialog.setCanceledOnTouchOutside(false);
@@ -575,7 +576,7 @@ public class CommonLogFileListDialogFragment extends DialogFragment{
     private String mZipFilePassword="";
 
     private void getProblemDescription(final String fp, final Button btn_send_password) {
-        final Dialog dialog = new Dialog(getActivity());
+        final Dialog dialog = new InsetDialog(getActivity());
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setContentView(R.layout.confirm_send_log_option_dlg);
 

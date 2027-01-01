@@ -23,6 +23,7 @@ OTHER DEALINGS IN THE SOFTWARE.
 
 */
 
+import com.sentaroh.android.Utilities.Dialog.InsetDialog;
 import java.util.ArrayList;
 
 import android.app.Activity;
@@ -183,7 +184,7 @@ public class CustomContextMenuFragment extends DialogFragment {
 	@Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
     	if (DEBUG_ENABLE) Log.v(APPLICATION_TAG,"onCreateDialog");
-    	mDialog=new Dialog(getActivity());
+    	mDialog=new InsetDialog(getActivity());
 		mDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
 
 		if (!terminateRequired) initViewWidget();

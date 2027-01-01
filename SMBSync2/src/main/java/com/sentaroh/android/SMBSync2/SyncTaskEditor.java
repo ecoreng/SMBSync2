@@ -23,6 +23,7 @@ OTHER DEALINGS IN THE SOFTWARE.
 
 */
 
+import com.sentaroh.android.Utilities.Dialog.InsetDialog;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
@@ -246,7 +247,7 @@ public class SyncTaskEditor extends DialogFragment {
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         mUtil.addDebugMsg(1, "I", CommonUtilities.getExecutedMethodName() + " entered");
 
-        mDialog = new Dialog(getActivity(), mGp.applicationTheme);
+        mDialog = new InsetDialog(getActivity(), mGp.applicationTheme);
         mDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         mDialog.setCanceledOnTouchOutside(false);
         mDialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
@@ -2073,7 +2074,7 @@ public class SyncTaskEditor extends DialogFragment {
             t_dialog = mEditFolderDialog;
             t_dialog.setContentView(R.layout.edit_sync_folder_dlg);
         } else {
-            t_dialog = new Dialog(this.getActivity(), mGp.applicationTheme);
+            t_dialog = new InsetDialog(this.getActivity(), mGp.applicationTheme);
             mEditFolderDialog=t_dialog;
             mEditFolderSfev=sfev;
             mEditFolderSti=sti;
@@ -2892,7 +2893,7 @@ public class SyncTaskEditor extends DialogFragment {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(mContext);
         if (!prefs.getBoolean(mContext.getString(R.string.settings_suppress_warning_app_specific_dir), false)) {
             if (dir.startsWith(APP_SPECIFIC_DIRECTORY)) {
-                final Dialog dialog = new Dialog(getActivity(), mGp.applicationTheme);//, android.R.style.Theme_Black);
+                final Dialog dialog = new InsetDialog(getActivity(), mGp.applicationTheme);//, android.R.style.Theme_Black);
                 dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
                 dialog.setContentView(R.layout.show_warning_message_dlg);
 
@@ -2981,7 +2982,7 @@ public class SyncTaskEditor extends DialogFragment {
 //
 //        final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(activity);
 //
-//        final Dialog dialog = new Dialog(activity, gp.applicationTheme);//, android.R.style.Theme_Black);
+//        final Dialog dialog = new InsetDialog(activity, gp.applicationTheme);//, android.R.style.Theme_Black);
 //        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
 //        dialog.setContentView(R.layout.show_warning_message_dlg);
 //
@@ -5276,7 +5277,7 @@ public class SyncTaskEditor extends DialogFragment {
     }
 
     static public void showFieldHelp(Activity a, GlobalParameters gp, String title, String help_msg) {
-        Dialog dialog = new Dialog(a, gp.applicationTheme);
+        Dialog dialog = new InsetDialog(a, gp.applicationTheme);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setContentView(R.layout.help_view);
         LinearLayout ll_view = (LinearLayout) dialog.findViewById(R.id.help_view_title_view);

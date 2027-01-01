@@ -210,7 +210,7 @@ public class CommonDialog {
 
 
     static public Dialog showProgressSpinIndicator(Activity a) {
-        final Dialog dialog=new Dialog(a, android.R.style.Theme_Translucent);
+        final Dialog dialog=new InsetDialog(a, android.R.style.Theme_Translucent);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setContentView(R.layout.progress_spin_indicator_dlg);
         dialog.setCancelable(true);

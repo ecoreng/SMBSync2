@@ -22,6 +22,7 @@ OTHER DEALINGS IN THE SOFTWARE.
 */
 package com.sentaroh.android.SMBSync2;
 
+import com.sentaroh.android.Utilities.Dialog.InsetDialog;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
@@ -115,7 +116,7 @@ public class ApplicationPasswordUtil {
             }
         }
 
-        final Dialog dialog = new Dialog(mActivity, gp.applicationTheme);
+        final Dialog dialog = new InsetDialog(mActivity, gp.applicationTheme);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         dialog.setContentView(R.layout.password_input_dlg);
@@ -224,7 +225,7 @@ public class ApplicationPasswordUtil {
 
     static public void createApplicationPassword(final GlobalParameters gp, final Activity mActivity, final FragmentManager fm,
                                                   final CommonUtilities mUtil, final String title, final NotifyEvent ntfy_create) {
-        final Dialog dialog = new Dialog(mActivity, gp.applicationTheme);
+        final Dialog dialog = new InsetDialog(mActivity, gp.applicationTheme);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         dialog.setContentView(R.layout.password_input_dlg);

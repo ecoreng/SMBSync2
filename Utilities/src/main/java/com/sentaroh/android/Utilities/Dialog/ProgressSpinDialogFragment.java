@@ -195,7 +195,7 @@ public class ProgressSpinDialogFragment extends DialogFragment {
     	if (DEBUG_ENABLE) Log.v(APPLICATION_TAG,"onCreateDialog");
     	if (mDialog == null) {
         	super.setShowsDialog (false);
-        	mDialog=new Dialog(getActivity(), ThemeUtil.getAppTheme(getActivity()));//, MiscUtil.getAppTheme(getActivity()));
+        	mDialog=new InsetDialog(getActivity(), ThemeUtil.getAppTheme(getActivity()));//, MiscUtil.getAppTheme(getActivity()));
     		mDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
     		mDialog.setCancelable(mDialogCancellable);
     		mDialog.setCanceledOnTouchOutside(false);

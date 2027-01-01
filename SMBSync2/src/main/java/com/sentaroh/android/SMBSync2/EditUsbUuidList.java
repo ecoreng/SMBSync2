@@ -1,5 +1,6 @@
 package com.sentaroh.android.SMBSync2;
 
+import com.sentaroh.android.Utilities.Dialog.InsetDialog;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
@@ -73,7 +74,7 @@ public class EditUsbUuidList{
     private ArrayList<String> mNewUuidList=new ArrayList<String>();
     private AdapterRegeisteredUsbUuidList mMainListAdapter =null;
     private void initView() {
-        mDialog=new Dialog(mActivity, mGp.applicationTheme);
+        mDialog=new InsetDialog(mActivity, mGp.applicationTheme);
         mDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         mDialog.setContentView(R.layout.edit_usb_uuid_list_dlg);
 
@@ -333,7 +334,7 @@ public class EditUsbUuidList{
     }
 
     private void addUuidList(final NotifyEvent p_ntfy) {
-        Dialog dialog=new Dialog(mActivity, mGp.applicationTheme);
+        Dialog dialog=new InsetDialog(mActivity, mGp.applicationTheme);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setContentView(R.layout.edit_usb_uuid_select_dlg);
 

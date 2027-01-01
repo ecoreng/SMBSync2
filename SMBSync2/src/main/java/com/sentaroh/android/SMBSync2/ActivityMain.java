@@ -23,6 +23,7 @@ OTHER DEALINGS IN THE SOFTWARE.
 
 */
 
+import com.sentaroh.android.Utilities.Dialog.InsetDialog;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
@@ -578,7 +579,7 @@ public class ActivityMain extends AppCompatActivity {
 
 
     private void showSystemInfo() {
-        final Dialog dialog = new Dialog(mActivity, mGp.applicationTheme);
+        final Dialog dialog = new InsetDialog(mActivity, mGp.applicationTheme);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setContentView(R.layout.common_dialog);
 
@@ -669,7 +670,7 @@ public class ActivityMain extends AppCompatActivity {
     }
 
     private void getProblemDescription(final NotifyEvent p_ntfy) {
-        final Dialog dialog = new Dialog(mActivity, mGp.applicationTheme);
+        final Dialog dialog = new InsetDialog(mActivity, mGp.applicationTheme);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setContentView(R.layout.single_item_input_dlg);
 
@@ -2394,7 +2395,7 @@ public class ActivityMain extends AppCompatActivity {
     }
 
     private void aboutSMBSync() {
-        final Dialog dialog = new Dialog(mActivity, mGp.applicationTheme);
+        final Dialog dialog = new InsetDialog(mActivity, mGp.applicationTheme);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setContentView(R.layout.about_dialog);
 
@@ -2861,7 +2862,7 @@ public class ActivityMain extends AppCompatActivity {
     }
 
     private void showLocationPermissionMessage(final String title_text, final String msg_text, String image_fn, final NotifyEvent p_ntfy) {
-        final Dialog dialog=new Dialog(mActivity, mGp.applicationTheme);
+        final Dialog dialog=new InsetDialog(mActivity, mGp.applicationTheme);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setCanceledOnTouchOutside(false);
         dialog.setContentView(R.layout.dialog_with_image_view_dlg);
@@ -3727,7 +3728,7 @@ public class ActivityMain extends AppCompatActivity {
     private void renameSchedule(final ScheduleItem si, final NotifyEvent p_ntfy) {
 
         // カスタムダイアログの生成
-        final Dialog dialog = new Dialog(mActivity, mGp.applicationTheme);
+        final Dialog dialog = new InsetDialog(mActivity, mGp.applicationTheme);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setCanceledOnTouchOutside(false);
         dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
